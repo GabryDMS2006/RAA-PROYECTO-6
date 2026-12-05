@@ -1,0 +1,3 @@
+Libraries/libiPhone-lib.a filter=lfs diff=lfs merge=lfs -text
+Libraries/libil2cpp.a filter=lfs diff=lfs merge=lfs -text
+Frameworks/com.ptc.vuforia.engine/Vuforia/Plugins/iOS/VuforiaEngine.framework/VuforiaEngine filter=lfs diff=lfs merge=lfs -text
