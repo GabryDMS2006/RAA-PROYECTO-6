@@ -18,6 +18,12 @@ jobs:
             IPHONEOS_DEPLOYMENT_TARGET=13.0 \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee build.log
+      - name: Revisar Info.plist
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app)
+          echo "$APP"
+          ls "$APP" | head -30
+          plutil -p "$APP/Info.plist" | grep -iE "CFBundle(Identifier|Executable|Name)"
       - name: Mostrar errores
         if: failure()
         run: grep -n "error:" build.log | head -40
