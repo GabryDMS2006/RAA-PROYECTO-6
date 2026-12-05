@@ -1,44 +1,21 @@
 name: Compilar iOS
 on: workflow_dispatch
 jobs:
-  build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: true
-      - name: Quitar opcion -mno-thumb
-        run: |
-          sed -i '' 's/-mno-thumb/-DNO_THUMB_REMOVED=1/g' Unity-iPhone.xcodeproj/project.pbxproj
-      - name: Compilar sin firmar
-        run: |
-          set -o pipefail
-          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone \
-            -configuration Release -sdk iphoneos -derivedDataPath build \
-            IPHONEOS_DEPLOYMENT_TARGET=13.0 \
-            PRODUCT_BUNDLE_IDENTIFIER=com.gaby.dinosaursadventure \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            2>&1 | tee build.log
-      - name: Revisar y forzar Info.plist
-        run: |
-          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app)
-          echo "APP = $APP"
-          ls "$APP" | head -30
-          echo "--- Info.plist ANTES ---"
-          plutil -p "$APP/Info.plist" | head -40
-          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.gaby.dinosaursadventure" "$APP/Info.plist" \
-            || /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string com.gaby.dinosaursadventure" "$APP/Info.plist"
-          echo "--- Info.plist DESPUES ---"
-          plutil -p "$APP/Info.plist" | grep -iE "CFBundle(Identifier|Executable|Name)"
-      - name: Mostrar errores
-        if: failure()
-        run: grep -n "error:" build.log | head -40
-      - name: Crear el IPA
-        run: |
-          mkdir Payload
-          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
-          zip -r juego.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: juego-ipa
-          path: juego.ipa
+ build:
+ runs-on: macos-latest
+ steps:
+ - uses: actions/checkout@v4
+ - name: Compilar sin firmar
+ run: |
+ xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone \
+ -configuration Release -sdk iphoneos -derivedDataPath build \
+ CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+ - name: Crear el IPA
+ run: |
+ mkdir Payload
+ cp -r build/Build/Products/Release-iphoneos/*.app Payload/
+ zip -r juego.ipa Payload
+ - uses: actions/upload-artifact@v4
+ with:
+ name: juego-ipa
+ path: juego.ipa
